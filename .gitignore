@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.html
+!template.html
+*.jsonl
+!examples/waf.jsonl
+!examples/nginx.jsonl
+*.log
+*.json
+.env
+.venv/
