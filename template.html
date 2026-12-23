@@ -12,6 +12,10 @@
   <div class="wrap top">
     <strong class="brand"><i aria-hidden="true"></i>WAF Triage</strong>
     <span class="source">__SOURCE__</span>
+    <button id="export" class="primary">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9m-4-4 4 4 4-4M2 10v4h12v-4"/></svg>
+      Сводка смены
+    </button>
   </div>
 </header>
 <main class="wrap">
@@ -35,6 +39,7 @@
       <input id="query" type="search" aria-label="Поиск" placeholder="Маршрут, правило, поле или ID запроса">
     </label>
     <select id="action" aria-label="Ответ"><option value="">Все ответы</option><option value="block">Блокировка WAF</option><option value="pass">WAF пропустил</option><option value="app">403 от приложения</option><option value="none">Нет пары в nginx</option></select>
+    <select id="review" aria-label="Статус разбора"></select>
     <button id="reset">Сбросить</button>
   </div>
   <div class="workspace">
@@ -51,6 +56,12 @@
       <div class="case">
         <label for="request">Запрос из группы</label><select id="request"></select>
         <div id="detail"></div>
+      </div>
+      <div class="decision">
+        <label for="verdict">Решение по всей группе</label>
+        <select id="verdict"></select>
+        <textarea id="note" rows="2" maxlength="400" aria-label="Комментарий" placeholder="Что проверили и что нужно сделать дальше"></textarea>
+        <div class="save"><small id="saved" role="status"></small><button class="primary" id="save">Сохранить</button></div>
       </div>
     </aside>
   </div>

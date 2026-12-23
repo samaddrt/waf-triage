@@ -95,7 +95,8 @@ function filtered() {
   const mode = $("action").value;
   const list = [];
   for (const group of groups.values()) {
-    const state = "new";
+    const state = decisions[group.key]?.state || "new";
+    if ($("review").value && $("review").value !== state) continue;
 
     const matchGroup = (group.route+" "+group.matches.flat().join(" ")).toLowerCase().includes(term);
     const rows = group.rows.filter(e => {
@@ -138,6 +139,7 @@ function showGroup(group) {
     $("request").add(new Option(time(e.time)+"   ·   "+e.id,i));
   }
   showRequest();
+  loadReview(group);
 
 }
 
@@ -186,13 +188,88 @@ $("query").oninput=refresh;
 $("action").onchange=refresh;
 
 $("reset").onclick=()=>{
-  $("query").value=$("action").value="";
+  $("query").value=$("action").value=$("review").value="";
   interval=null;
   selected=null;
   refresh();
 };
 
-const states={new:"К разбору"};
+const states = {
+  new: "К разбору",
+  check: "В работе",
+  falseAlarm: "Ложное срабатывание",
+  confirmed: "Угроза подтверждена",
+  closed: "Проверено",
+};
+const storageKey = "waf-triage:" + $("events").dataset.key;
+let decisions = {};
+let persistent = true;
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+  for (const [key, value] of Object.entries(saved)) {
+    if (groups.has(key) && Object.hasOwn(states, value.state) && typeof value.note === "string") {
+      decisions[key] = value;
+    }
+  }
+} catch {
+  persistent = false;
+}
+
+$("review").add(new Option("Все статусы",""));
+for (const [id,label] of Object.entries(states)) {
+  $("review").add(new Option(label,id));
+  $("verdict").add(new Option(label,id));
+}
+
+function loadReview(group) {
+  $("verdict").value = group.state;
+  $("note").value = decisions[group.key]?.note || "";
+  $("saved").textContent = persistent ? "Хранится в этом браузере" : "Только до закрытия страницы";
+}
+
+function saveReview() {
+  const state = $("verdict").value;
+  const note = $("note").value.trim();
+  if (state === "new" && !note) delete decisions[selected];
+  else decisions[selected] = {state, note};
+  try {
+    localStorage.setItem(storageKey,JSON.stringify(decisions));
+  } catch {
+    persistent = false;
+  }
+  const old = selected;
+  refresh();
+  if (selected === old) $("saved").textContent = persistent ? "Сохранено в браузере" : "Сохранено только до закрытия";
+}
+
+// Export the whole shift even if a time window or search filter is active.
+function exportShift() {
+  const lines = [
+    "Разбор событий WAF",events[0].time+" — "+events.at(-1).time,
+    "Запросов с совпадениями: "+events.length,
+    "Заблокировано WAF: "+blocked(events),
+    "403 от приложения: "+(data.hasNginx ? events.filter(app403).length : "нет данных"),
+    "Без пары в nginx: "+(data.hasNginx ? missing : "нет данных"),
+    "Все группы: "+groups.size,
+  ];
+  for (const group of groups.values()) {
+    const {state,note}=decisions[group.key] || {state:"new"};
+    lines.push("",group.route+" — "+states[state],
+      "Правила: "+group.matches.map(([id,field])=>id+" ("+field+")").join(", "),
+      "Блокировки WAF: "+blocked(group.rows)+" из "+group.rows.length,
+      "Последний запрос: "+group.rows.at(-1).id+" · "+group.rows.at(-1).time);
+    if (note) lines.push("Заметка: "+note);
+  }
+  const blob=new Blob(["\ufeff"+lines.join("\n")+"\n"],{type:"text/plain;charset=utf-8"});
+  const link=node("a");
+  link.download="waf-"+events[0].time.slice(0,10)+".txt";
+  link.href=URL.createObjectURL(blob);
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+$("review").onchange=refresh;
+$("save").onclick=saveReview;
+$("export").onclick=exportShift;
 overview();
 chart();
 refresh();
