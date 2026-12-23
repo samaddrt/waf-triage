@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>Разбор событий WAF</title>
+  <style>/* STYLE */</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <strong class="brand"><i aria-hidden="true"></i>WAF Triage</strong>
+    <span class="source">__SOURCE__</span>
+  </div>
+</header>
+<main class="wrap">
+  <div class="title"><h1>События WAF</h1><span id="period"></span></div>
+  <section class="summary" aria-label="Динамика запросов">
+    <div class="metrics">
+      <div>Запросы с совпадениями<b id="requests"></b></div>
+      <div>Блокировки WAF<b id="blocks"></b></div>
+      <div>403 от приложения<b id="upstream"></b></div>
+      <div>Без пары в nginx<b id="missing"></b></div>
+    </div>
+    <div class="legend">
+      <strong id="step"></strong><span>Весь журнал</span>
+      <span class="key orange">Блокировка</span><span class="key teal">Пропуск</span>
+    </div>
+    <div id="chart" aria-label="Выбрать интервал"></div>
+  </section>
+  <div class="tools">
+    <label class="find">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 5 5"/></svg>
+      <input id="query" type="search" aria-label="Поиск" placeholder="Маршрут, правило, поле или ID запроса">
+    </label>
+    <select id="action" aria-label="Ответ"><option value="">Все ответы</option><option value="block">Блокировка WAF</option><option value="pass">WAF пропустил</option><option value="app">403 от приложения</option><option value="none">Нет пары в nginx</option></select>
+    <button id="reset">Сбросить</button>
+  </div>
+  <div class="workspace">
+    <section class="queue">
+      <div class="section-head"><h2>Очередь разбора</h2><span id="count" aria-live="polite"></span></div>
+      <div id="window" hidden></div>
+      <div class="fields"><span>Маршрут</span><span>Правила</span><span>Блок / всего</span></div>
+      <div id="groups"></div>
+    </section>
+    <aside id="panel" aria-label="Выбранная группа">
+      <a class="back" href="#groups">↑ К очереди</a>
+      <div class="section-head"><h2 id="route"></h2><span id="number"></span></div>
+      <div id="matches"></div>
+      <div class="case">
+        <label for="request">Запрос из группы</label><select id="request"></select>
+        <div id="detail"></div>
+      </div>
+    </aside>
+  </div>
+  <footer id="quality"></footer>
+</main>
+<script type="application/json" id="events" data-key="__DATASET__">__EVENTS__</script>
+<script>/* SCRIPT */</script>
+</body>
+</html>
